@@ -21,8 +21,8 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    name: CI
+  security:
+    name: Security
     uses: nicolasbonnici/gorest/.github/workflows/plugin-ci.yml@trunk
     with:
       lint: false
