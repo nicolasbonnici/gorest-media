@@ -56,8 +56,8 @@ github.com/molecule-man/go-brrr v1.3.1 h1:EwaJUzRIlp/dFmIpzq4J17CA5Zi5OHo2vOGmu0
 github.com/molecule-man/go-brrr v1.3.1/go.mod h1:7ybW6/7gA3oKY45jOfVNjSJDtrr6ea4tzbsTkjmQDC4=
 github.com/ncruces/go-strftime v1.2.0 h1:YoXY6lZj7fKOGvyMS1pMFKFURdu6wXvnx5LYjyqTScQ=
 github.com/ncruces/go-strftime v1.2.0/go.mod h1:yVaq7iwCN09vHRrKBrrflXT0M9tTMG2KmZ9Fj7xeG/g=
-github.com/nicolasbonnici/gorest v0.8.0-rc.1 h1:icYVV8aCVoM3dz7OLyGZd5JquyjtNVBM4JdrnSYFRB4=
-github.com/nicolasbonnici/gorest v0.8.0-rc.1/go.mod h1:4re778SqXWI7bYvYX/Z37B6lMwFNnEhXhjjyV5AjmSQ=
+github.com/nicolasbonnici/gorest v0.8.0 h1:40985AW0Xut1ghc61ml1vZilUnhpLCHhsfotG4Lg3uE=
+github.com/nicolasbonnici/gorest v0.8.0/go.mod h1:4re778SqXWI7bYvYX/Z37B6lMwFNnEhXhjjyV5AjmSQ=
 github.com/philhofer/fwd v1.2.1 h1:UtpS73q8bFgy/yH3gCq8LSNvj5gv/FowNOiWZa7uKwQ=
 github.com/philhofer/fwd v1.2.1/go.mod h1:RqIHx9QI14HlwKwm98g9Re5prTQ6LdeRQn+gXJFxsJM=
 github.com/pkg/diff v0.0.0-20210226163009-20ebb0f2a09e/go.mod h1:pJLUxLENpZxwdsKMEsNbx1VGcRFpLqf3715MtcvvzbA=
