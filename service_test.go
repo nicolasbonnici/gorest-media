@@ -3,6 +3,7 @@ package media
 import (
 	"bytes"
 	"context"
+	"errors"
 	"mime/multipart"
 	"testing"
 
@@ -160,8 +161,8 @@ func TestServiceUploadMimeNotAllowed(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected mime rejection")
 	}
-	if !isNotAllowed(err) {
-		t.Errorf("error = %v, want 'is not allowed'", err)
+	if !errors.Is(err, ErrMimeNotAllowed) {
+		t.Errorf("error = %v, want ErrMimeNotAllowed", err)
 	}
 }
 

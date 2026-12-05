@@ -3,6 +3,7 @@ package media
 import (
 	"errors"
 	"fmt"
+	"github.com/nicolasbonnici/gorest/rbac"
 	"strings"
 
 	"github.com/gofiber/fiber/v3"
@@ -15,7 +16,7 @@ const (
 )
 
 type Config struct {
-	Database database.Database
+	Database database.Database `json:"-" yaml:"-"`
 
 	StorageDriver string `json:"storage_driver" yaml:"storage_driver"`
 
@@ -100,7 +101,13 @@ func DefaultAllowedMimeTypes() []string {
 }
 
 func DefaultConfig() Config {
-	return Config{
+	var c Config
+	c.SetDefaults()
+	return c
+}
+
+func (c *Config) SetDefaults() {
+	*c = Config{
 		StorageDriver:      DriverLocal,
 		LocalBasePath:      "./storage/media",
 		MaxFileSize:        50 << 20,
@@ -186,4 +193,13 @@ func (c *Config) IsAllowedMime(mime string) bool {
 		}
 	}
 	return false
+}
+
+func (c *Config) chains() rbac.ChainConfig {
+	return rbac.ChainConfig{
+		AuthMiddleware: c.AuthMiddleware,
+		RoleHierarchy:  c.RoleHierarchy,
+		SuperuserRole:  c.SuperuserRole,
+		WriteRoles:     c.WriteRoles,
+	}
 }

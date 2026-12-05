@@ -1,13 +1,13 @@
 package media
 
 import (
-	"context"
 	"testing"
 
 	"github.com/gofiber/fiber/v3"
-	"github.com/nicolasbonnici/gorest/database"
+	"github.com/nicolasbonnici/gorest/databasetest"
 	"github.com/nicolasbonnici/gorest/migrations"
 	"github.com/nicolasbonnici/gorest/plugin"
+	"github.com/nicolasbonnici/gorest/pluginloader"
 )
 
 func TestNewPlugin(t *testing.T) {
@@ -18,9 +18,6 @@ func TestNewPlugin(t *testing.T) {
 	}
 	if mp.Name() != "media" {
 		t.Errorf("Name = %q, want media", mp.Name())
-	}
-	if mp.Handler() == nil {
-		t.Error("Handler returned nil")
 	}
 }
 
@@ -77,7 +74,7 @@ func TestPluginInitializeWithDatabase(t *testing.T) {
 	p := NewPlugin().(*MediaPlugin)
 	dir := t.TempDir()
 	err := p.Initialize(map[string]any{
-		"database":        database.Database(&mockDatabase{}),
+		"database":        &databasetest.Fake{},
 		"local_base_path": dir,
 	})
 	if err != nil {
@@ -112,7 +109,7 @@ func TestPluginMigrationAndOpenAPI(t *testing.T) {
 	if err != nil || len(migs) == 0 {
 		t.Fatalf("migrations: %v (%d)", err, len(migs))
 	}
-	if len(p.Dependencies()) != 0 || len(p.MigrationDependencies()) != 0 {
+	if len(p.MigrationDependencies()) != 0 {
 		t.Error("expected no dependencies")
 	}
 
@@ -122,21 +119,22 @@ func TestPluginMigrationAndOpenAPI(t *testing.T) {
 	}
 }
 
-type mockDatabase struct{}
+// The loader refuses unguarded write routes from v0.8.0; mounting through it
+// in strict mode proves every mutation carries an RBAC guard.
+func TestWriteRoutesPassTheLoaderCheck(t *testing.T) {
+	prev := pluginloader.StrictWriteGuards
+	pluginloader.StrictWriteGuards = true
+	t.Cleanup(func() { pluginloader.StrictWriteGuards = prev })
 
-func (m *mockDatabase) Connect(context.Context, string) error { return nil }
-func (m *mockDatabase) Close() error                          { return nil }
-func (m *mockDatabase) Ping(context.Context) error            { return nil }
-func (m *mockDatabase) Query(context.Context, string, ...any) (database.Rows, error) {
-	return nil, nil
-}
-func (m *mockDatabase) QueryRow(context.Context, string, ...any) database.Row { return nil }
-func (m *mockDatabase) Exec(context.Context, string, ...any) (database.Result, error) {
-	return nil, nil
-}
-func (m *mockDatabase) Begin(context.Context) (database.Tx, error) { return nil, nil }
-func (m *mockDatabase) Dialect() database.Dialect                  { return nil }
-func (m *mockDatabase) DriverName() string                         { return "mock" }
-func (m *mockDatabase) Introspector() database.SchemaIntrospector  { return nil }
+	p := NewPlugin().(*MediaPlugin)
+	if err := p.Initialize(map[string]any{"database": &databasetest.Fake{}, "local_base_path": t.TempDir()}); err != nil {
+		t.Fatal(err)
+	}
+	registry := plugin.NewPluginRegistry()
+	registry.Register(p)
+	app := fiber.New()
 
-var _ plugin.Plugin = (*MediaPlugin)(nil)
+	if err := pluginloader.SetupPluginEndpoints(registry, app, app); err != nil {
+		t.Fatal(err)
+	}
+}

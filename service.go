@@ -20,7 +20,11 @@ import (
 	"github.com/nicolasbonnici/gorest/query"
 )
 
-var ErrFileTooLarge = errors.New("file exceeds maximum allowed size")
+var (
+	ErrFileTooLarge   = errors.New("file exceeds maximum allowed size")
+	ErrMimeNotAllowed = errors.New("mime type is not allowed")
+	ErrNameRequired   = errors.New("name is required")
+)
 
 type MediaService struct {
 	db      database.Database
@@ -68,7 +72,7 @@ func (s *MediaService) Upload(ctx context.Context, header *multipart.FileHeader,
 	detected := mimetype.Detect(data)
 	mimeType := detected.String()
 	if !s.config.IsAllowedMime(mimeType) {
-		return nil, fmt.Errorf("mime type %s is not allowed", mimeType)
+		return nil, fmt.Errorf("%w: %s", ErrMimeNotAllowed, mimeType)
 	}
 
 	ext := extensionFor(header.Filename, detected.Extension())
@@ -131,7 +135,7 @@ func (s *MediaService) Open(ctx context.Context, m *Media) (io.ReadCloser, error
 func (s *MediaService) Rename(ctx context.Context, id uuid.UUID, name string) (*Media, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
-		return nil, errors.New("name is required")
+		return nil, ErrNameRequired
 	}
 
 	sql, args, err := query.New(s.db.Dialect()).
