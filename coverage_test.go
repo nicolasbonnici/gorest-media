@@ -117,35 +117,9 @@ func TestDownloadUnknownID(t *testing.T) {
 	}
 }
 
-func TestNumericCoercionHelpers(t *testing.T) {
-	if v, ok := toInt(float64(7)); !ok || v != 7 {
-		t.Errorf("toInt(float64) = %d,%v", v, ok)
-	}
-	if v, ok := toInt(int64(9)); !ok || v != 9 {
-		t.Errorf("toInt(int64) = %d,%v", v, ok)
-	}
-	if _, ok := toInt("nope"); ok {
-		t.Error("toInt(string) should fail")
-	}
-	if v, ok := toInt64(float64(3)); !ok || v != 3 {
-		t.Errorf("toInt64(float64) = %d,%v", v, ok)
-	}
-	if v, ok := toInt64(int(4)); !ok || v != 4 {
-		t.Errorf("toInt64(int) = %d,%v", v, ok)
-	}
-	if _, ok := toInt64(true); ok {
-		t.Error("toInt64(bool) should fail")
-	}
-	if v, ok := toStringSlice([]string{"a"}); !ok || len(v) != 1 {
-		t.Errorf("toStringSlice([]string) = %v,%v", v, ok)
-	}
-	if _, ok := toStringSlice(42); ok {
-		t.Error("toStringSlice(int) should fail")
-	}
-	if v, ok := toStringMap(map[string]string{"k": "v"}); !ok || v["k"] != "v" {
-		t.Errorf("toStringMap = %v,%v", v, ok)
-	}
-	if _, ok := toStringMap(42); ok {
-		t.Error("toStringMap(int) should fail")
+func TestPluginInitializeRejectsWrongTypes(t *testing.T) {
+	p := NewPlugin().(*MediaPlugin)
+	if err := p.Initialize(map[string]any{"max_file_size": "50MB"}); err == nil {
+		t.Error("a string max_file_size must be rejected, not silently defaulted")
 	}
 }
